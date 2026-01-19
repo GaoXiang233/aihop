@@ -1,0 +1,33 @@
+{
+  "name": "aihop",
+  "displayName": "Aihop - 常用AI聊天快速导航",
+  "version": "0.0.1",
+  "description": "一个可以在多个AI聊天网站之间快速导航的浏览器扩展",
+  "author": "Kevin Fan. <kevinfan520@gmail.com>",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
+  },
+  "dependencies": {
+    "plasmo": "0.90.5",
+    "vue": "3.4.15"
+  },
+  "devDependencies": {
+    "@ianvs/prettier-plugin-sort-imports": "4.1.1",
+    "@types/chrome": "0.0.258",
+    "@types/node": "20.11.5",
+    "prettier": "3.2.4",
+    "typescript": "5.3.3"
+  },
+  "manifest": {
+    "permissions": [
+      "tabs",
+      "contextMenus",
+      "storage"
+    ],
+    "host_permissions": [
+      "https://*/*"
+    ]
+  }
+}
