@@ -288,6 +288,13 @@ function getCategoryById(id: string): Category | undefined {
   return categories.value.find((c) => c.id === id)
 }
 
+function handleFaviconError(event: Event) {
+  const target = event.target as HTMLImageElement
+  if (target) {
+    target.style.display = "none"
+  }
+}
+
 onMounted(() => {
   loadData()
   
@@ -464,10 +471,11 @@ onMounted(() => {
                 </div>
                 
                 <img 
+                  ref="faviconRef"
                   class="site-favicon" 
                   :src="getFaviconUrl(site.url)" 
                   :alt="site.name"
-                  onerror="this.style.display='none'"
+                  @error="handleFaviconError"
                 />
                 
                 <div class="site-info">

@@ -38,31 +38,59 @@ function fillElement(el: HTMLElement, text: string): boolean {
   }
 
   if (el instanceof HTMLTextAreaElement || el instanceof HTMLInputElement) {
-    el.value = text
-    el.dispatchEvent(new Event("input", { bubbles: true }))
-    el.dispatchEvent(new Event("change", { bubbles: true }))
-    el.dispatchEvent(new Event("blur", { bubbles: true }))
-    
     el.focus()
-    el.setSelectionRange(text.length, text.length)
-    el.dispatchEvent(new Event("input", { bubbles: true }))
-  } else {
-    const selection = window.getSelection()
-    if (selection) {
-      selection.removeAllRanges()
-      el.focus()
-      
-      const range = document.createRange()
-      range.selectNodeContents(el)
-      selection.addRange(range)
+    el.value = text
+    
+    const inputEvent = new Event("input", { bubbles: true })
+    el.dispatchEvent(inputEvent)
+    
+    const changeEvent = new Event("change", { bubbles: true })
+    el.dispatchEvent(changeEvent)
+    
+    try {
+      el.setSelectionRange(text.length, text.length)
+    } catch {
+      // 某些输入框不支持 setSelectionRange
     }
     
-    document.execCommand("insertText", false, text)
+    const finalInputEvent = new Event("input", { bubbles: true })
+    el.dispatchEvent(finalInputEvent)
+  } else {
+    el.focus()
     
-    el.textContent = text
-    el.dispatchEvent(new Event("input", { bubbles: true }))
-    el.dispatchEvent(new Event("change", { bubbles: true }))
-    el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }))
+    try {
+      const selection = window.getSelection()
+      if (selection) {
+        selection.removeAllRanges()
+        
+        const range = document.createRange()
+        range.selectNodeContents(el)
+        selection.addRange(range)
+      }
+      
+      try {
+        document.execCommand("insertText", false, text)
+      } catch {
+        // execCommand 可能被 CSP 阻止，使用备选方案
+        el.textContent = text
+      }
+    } catch {
+      el.textContent = text
+    }
+    
+    if (!el.textContent || el.textContent.trim() !== text.trim()) {
+      el.textContent = text
+    }
+    
+    const inputEvent = new InputEvent("input", { 
+      bubbles: true,
+      data: text,
+      inputType: "insertText"
+    })
+    el.dispatchEvent(inputEvent)
+    
+    const changeEvent = new Event("change", { bubbles: true })
+    el.dispatchEvent(changeEvent)
   }
 
   return true
